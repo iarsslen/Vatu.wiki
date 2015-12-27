@@ -1,0 +1,94 @@
+*Method declaration*
+<pre><code>[entry] [calling_convention] type name(parameters) {
+// code
+}
+</code></pre>
+entry is optional and used to mark method as entrypoint
+calling_convention can be stdcall, cdecl,fastcall
+
+Example :
+<pre><code>
+entry stdcall void main(uint a){
+
+}
+</code></pre>
+
+*Operator overloading*
+<pre><code>
+override ret_type operator op(type param1, type param2)
+{
+
+}
+
+</code></pre>
+if operator is comparison, ret_type is bool otherwise it must be equal to type
+Example : 
+<pre><code>
+override bool operator ==(string a, string b)
+{
+bool eq = false;
+int i = 0;
+ while(a[i] == b[i] && a[i] != 0)
+     i++;
+
+	 
+eq = (a[i] == 0 && b[i] == 0 ); 
+
+return eq;
+}
+
+</code></pre>
+
+<pre><code>
+override string operator +(string a, string b)
+{
+ int i = 0;
+ int j = 0;
+ while(a[i] != 0)
+   i++;
+
+while(b[j] != 0){
+  a[i] = b[j];
+  j++;
+  i++;
+  }
+a[i] = 0;
+
+
+ return a;
+
+}
+</code></pre>
+
+*External & Default Asm*
+<pre><code>
+[extern or default] asm {
+ "asm instruction 1";
+  .
+  .
+  .
+ "asm instruction n";
+}
+</code></pre>
+
+Example :
+<pre><code>
+extern asm {
+	"mov ax,cs";
+	"mov ds,ax";
+}
+default asm {
+"[org 0]";
+
+"start:";
+	"mov ax,cs";
+	"mov ds,ax";
+	"mov es,ax";
+	"mov ax,0x7000";
+	"mov ss,ax";
+	"mov sp,ss";
+}
+
+</code></pre>
+Extern asm are written after variable declaration
+Default asm are always written in the begining of the output assembly file
