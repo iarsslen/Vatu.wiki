@@ -58,12 +58,6 @@ ANSI-C variant.
 %token Gtgt
 %token Gtgteq
 %token £
-%token Aaa
-%token Aad
-%token Aam
-%token Aas
-%token Adc
-%token Add
 %token Ah
 %token Al
 %token Asm
@@ -75,239 +69,64 @@ ANSI-C variant.
 %token Booleanliteral
 %token Bp
 %token Break
-%token Bsf
-%token Bsr
-%token Bswap
-%token Bt
-%token Btc
-%token Btr
 %token Bx
-%token Byt
 %token Byte
-%token Call
 %token Case
-%token Cbb
-%token Cbw
-%token Cdq
+%token Cdecl
 %token Ch
 %token Charliteral
 %token Cl
-%token Clc
-%token Cld
-%token Cli
-%token Cmc
-%token Cmp
-%token Cmps
-%token Cmpsb
-%token Cmpsd
-%token Cmpsw
-%token Cmpxchg
 %token Const
 %token Continue
 %token Cs
-%token Cwd
-%token Cwde
 %token Cx
-%token Daa
-%token Das
-%token Db
-%token Dd
-%token Dec
 %token Decliteral
 %token Default
-%token Df
 %token Dh
 %token Di
-%token Div
 %token Dl
 %token Do
-%token Dq
 %token Ds
-%token Dt
-%token Dw
-%token Dword
 %token Dx
 %token Else
 %token Entry
 %token Enum
 %token Es
 %token Extern
-%token Far
+%token Fastcall
 %token For
 %token Fs
-%token Fword
 %token Goto
 %token Gs
 %token Hexliteral
 %token Id
-%token Idiv
 %token If
-%token Imul
-%token Inc
-%token Ins
-%token Insb
-%token Insd
-%token Insw
 %token Int
-%token Inter
-%token Into
-%token Iret
-%token Ja
-%token Jae
-%token Jb
-%token Jbe
-%token Jc
-%token Jcxz
-%token Je
-%token Jecxz
-%token Jg
-%token Jge
-%token Jl
-%token Jle
-%token Jmp
-%token Jna
-%token Jnae
-%token Jnb
-%token Jnbe
-%token Jnc
-%token Jng
-%token Jnge
-%token Jnl
-%token Jnle
-%token Jno
-%token Jnp
-%token Jns
-%token Jnz
-%token Jo
-%token Jp
-%token Jpe
-%token Jpo
-%token Js
-%token Jz
-%token Lahf
-%token Lds
-%token Lea
-%token Les
-%token Lods
-%token Lodsb
-%token Lodsd
-%token Lodsw
 %token Loop
-%token Loope
-%token Loopne
-%token Loopnz
-%token Loopz
-%token Mov
-%token Movsb
-%token Movsd
-%token Movsw
-%token Movzx
-%token Mul
 %token Namespace
-%token Near
-%token Neg
 %token Next
-%token Not
 %token Nullliteral
 %token Octliteral
-%token Or
-%token Outs
-%token Outsb
-%token Outsd
-%token Outsw
-%token Pop
-%token Popa
-%token Popad
-%token Popfd
-%token Proc
-%token Push
-%token Pushad
-%token Pushf
-%token Pushfd
-%token Qword
-%token Rcl
-%token Rcr
-%token Real
-%token Real4
-%token Real8
-%token Ret
-%token Retf
-%token Retn
+%token Operator
+%token Override
+%token Private
 %token Return
-%token Rol
-%token Ror
-%token Sahf
-%token Sal
-%token Sar
-%token Sbyt
 %token Sbyte
-%token Scas
-%token Scasb
-%token Scasd
-%token Scasw
-%token Sdword
-%token Seta
-%token Setae
-%token Setb
-%token Setbe
-%token Setc
-%token Sete
-%token Setg
-%token Setge
-%token Setl
-%token Setle
-%token Setna
-%token Setnae
-%token Setnb
-%token Setnbe
-%token Setnc
-%token Setne
-%token Setng
-%token Setnge
-%token Setnl
-%token Setnle
-%token Setno
-%token Setnp
-%token Setns
-%token Setnz
-%token Seto
-%token Setp
-%token Setpe
-%token Setpo
-%token Sets
-%token Setz
-%token Shl
-%token Shr
 %token Si
 %token Sizeof
-%token Sotsd
 %token Sp
 %token Ss
 %token Static
-%token Stc
-%token Std
-%token Sti
-%token Stos
-%token Stosb
-%token Stosw
+%token Stdcall
 %token String
 %token Stringliteral
 %token Struct
-%token Sub
 %token Switch
-%token Sword
-%token Tbyte
-%token Test
 %token Typedef
 %token Uint
 %token Use
 %token Void
 %token While
-%token Word
-%token Xadd
-%token Xchg
-%token Xlat
-%token Xor
 
 %start globals
 
@@ -338,6 +157,8 @@ decls : decl decls
       ;
 
 decl : func_decl 
+     | asm_decl 
+     | oper_decl 
      | func_proto 
      | struct_decl 
      | enum_decl 
@@ -356,6 +177,22 @@ func_decl : func_id LPAREN params RPAREN block
           | ENTRY func_id LPAREN RPAREN block 
           ;
 
+oper_decl : OVERRIDE type OPERATOR EQEQ LPAREN params RPAREN block 
+          | OVERRIDE type OPERATOR EXCLAMEQ LPAREN params RPAREN block 
+          | OVERRIDE type OPERATOR LTEQ LPAREN params RPAREN block 
+          | OVERRIDE type OPERATOR GTEQ LPAREN params RPAREN block 
+          | OVERRIDE type OPERATOR GT LPAREN params RPAREN block 
+          | OVERRIDE type OPERATOR LT LPAREN params RPAREN block 
+          | OVERRIDE type OPERATOR PLUS LPAREN params RPAREN block 
+          | OVERRIDE type OPERATOR MINUS LPAREN params RPAREN block 
+          | OVERRIDE type OPERATOR TIMES LPAREN params RPAREN block 
+          | OVERRIDE type OPERATOR DIV LPAREN params RPAREN block 
+          | OVERRIDE type OPERATOR PERCENT LPAREN params RPAREN block 
+          | OVERRIDE type OPERATOR CARET LPAREN params RPAREN block 
+          | OVERRIDE type OPERATOR AMP LPAREN params RPAREN block 
+          | OVERRIDE type OPERATOR PIPE LPAREN params RPAREN block 
+          ;
+
 params : param COMMA params 
        | param 
        ;
@@ -368,9 +205,17 @@ types : type COMMA types
       | type 
       ;
 
-func_id : type ID 
-        | ID 
+func_id : callcv type ID 
         ;
+
+callcv : STDCALL 
+       | FASTCALL 
+       | CDECL 
+       ;
+
+asm_decl : EXTERN ASM LBRACE instructions RBRACE 
+         | DEFAULT ASM LBRACE instructions RBRACE 
+         ;
 
 typedef_decl : TYPEDEF type ID SEMI 
              ;
@@ -407,6 +252,7 @@ var_item : pointers var
 mod : EXTERN 
     | STATIC 
     | CONST 
+    | PRIVATE 
     ;
 
 enum_decl : ENUM ID LBRACE enum_def RBRACE SEMI 
@@ -491,8 +337,7 @@ stm_list : statement stm_list
          | 
          ;
 
-expression : expression COMMA op_assign 
-           | op_assign 
+expression : op_assign 
            ;
 
 op_assign : op_if EQ op_assign 
@@ -598,12 +443,17 @@ value : OCTLITERAL
       | BINARYLITERAL 
       | BOOLEANLITERAL 
       | NULLLITERAL 
-      | ID LPAREN expression RPAREN 
+      | ID LPAREN param_expr RPAREN 
       | ID LPAREN RPAREN 
       | ID 
       | LPAREN expression RPAREN 
       | register 
       ;
+
+param_expr : expression COMMA param_expr 
+           | expression 
+           | 
+           ;
 
 register : AX 
          | BX 
@@ -629,210 +479,11 @@ register : AX
          | DL 
          ;
 
-opcodes : MOV 
-        | CMP 
-        | TEST 
-        | PUSH 
-        | POP 
-        | IDIV 
-        | INC 
-        | DEC 
-        | NEG 
-        | MUL 
-        | DIV 
-        | IMUL 
-        | NOT 
-        | SETPO 
-        | SETAE 
-        | SETNLE 
-        | SETC 
-        | SETNO 
-        | SETNB 
-        | SETP 
-        | SETNGE 
-        | SETL 
-        | SETGE 
-        | SETPE 
-        | SETNL 
-        | SETNZ 
-        | SETNE 
-        | SETNC 
-        | SETBE 
-        | SETNP 
-        | SETNS 
-        | SETO 
-        | SETNA 
-        | SETNAE 
-        | SETZ 
-        | SETLE 
-        | SETNBE 
-        | SETS 
-        | SETE 
-        | SETB 
-        | SETA 
-        | SETG 
-        | SETNG 
-        | XCHG 
-        | POPAD 
-        | AAA 
-        | POPA 
-        | POPFD 
-        | CWD 
-        | LAHF 
-        | PUSHAD 
-        | PUSHF 
-        | AAS 
-        | BSWAP 
-        | PUSHFD 
-        | CBW 
-        | CWDE 
-        | XLAT 
-        | AAM 
-        | AAD 
-        | CDQ 
-        | DAA 
-        | SAHF 
-        | DAS 
-        | INTO 
-        | IRET 
-        | CLC 
-        | STC 
-        | CMC 
-        | CLD 
-        | STD 
-        | CLI 
-        | STI 
-        | MOVSB 
-        | MOVSW 
-        | MOVSD 
-        | LODS 
-        | LODSB 
-        | LODSW 
-        | LODSD 
-        | STOS 
-        | STOSB 
-        | STOSW 
-        | SOTSD 
-        | SCAS 
-        | SCASB 
-        | SCASW 
-        | SCASD 
-        | CMPS 
-        | CMPSB 
-        | CMPSW 
-        | CMPSD 
-        | INSB 
-        | INSW 
-        | INSD 
-        | OUTSB 
-        | OUTSW 
-        | OUTSD 
-        | ADC 
-        | ADD 
-        | SUB 
-        | CBB 
-        | XOR 
-        | OR 
-        | JNBE 
-        | JNZ 
-        | JPO 
-        | JZ 
-        | JS 
-        | LOOPNZ 
-        | JGE 
-        | JB 
-        | JNB 
-        | JO 
-        | JP 
-        | JNO 
-        | JNL 
-        | JNAE 
-        | LOOPZ 
-        | JMP 
-        | JNP 
-        | LOOP 
-        | JL 
-        | JCXZ 
-        | JAE 
-        | JNGE 
-        | JA 
-        | LOOPNE 
-        | LOOPE 
-        | JG 
-        | JNLE 
-        | JE 
-        | JNC 
-        | JC 
-        | JNA 
-        | JBE 
-        | JLE 
-        | JPE 
-        | JNS 
-        | JECXZ 
-        | JNG 
-        | MOVZX 
-        | BSF 
-        | BSR 
-        | LES 
-        | LEA 
-        | LDS 
-        | INS 
-        | OUTS 
-        | XADD 
-        | CMPXCHG 
-        | SHL 
-        | SHR 
-        | ROR 
-        | ROL 
-        | RCL 
-        | SAL 
-        | RCR 
-        | SAR 
-        | BTR 
-        | BT 
-        | BTC 
-        | CALL 
-        | INTER 
-        | RETN 
-        | RET 
-        | RETF 
-        | BYT 
-        | SBYT 
-        | DB 
-        | WORD 
-        | SWORD 
-        | DW 
-        | DWORD 
-        | SDWORD 
-        | DD 
-        | FWORD 
-        | DF 
-        | QWORD 
-        | DQ 
-        | TBYTE 
-        | DT 
-        | REAL4 
-        | REAL8 
-        | REAL 
-        | FAR 
-        | NEAR 
-        | PROC 
-        ;
-
-operand : register 
-        | DECLITERAL 
-        | HEXLITERAL 
-        | STRINGLITERAL 
-        ;
-
-operands : operand COMMA operands 
-         | operand 
-         ;
-
-instruction : opcodes SEMI 
-            | opcodes operands SEMI 
+instruction : STRINGLITERAL SEMI 
             ;
 
 instructions : instruction instructions 
              | 
-             ;</code></pre>
+             ;
+
+</code></pre>
