@@ -1,9 +1,10 @@
-###From Visual Studio
+*From Visual Studio*
+
 Go to VTC project properties, and change under "Debug" commandline option "C:\Users\Arsslen Idadi\Desktop\OSTEST\kernel.asm" to your output directory.
 Run!!
-###Building the source
+*Building the source*
 nasm kernel.asm -f bin -o kernel.bin 
-###Writing the boot loader
+*Writing the boot loader*
 Taken from "https://github.com/appusajeev/os-dev-16/blob/master/bootloader.asm":OS-DEV 16 BITS OS
 <pre><code>
 %define loc 0x1000
@@ -86,13 +87,13 @@ erro db "Error loading sector ",10,13,0
 times 510 - ($-$$) db 0
 dw 0xaa55
 </code></pre>
-###Building the bootloader
+*Building the bootloader*
 nasm bootloader.asm -f bin -o bootloader.bin 
-###Writing the Image
+*Writing the Image*
 In Visual Studio goto cpy project properties, under "Debug" change commandline to "a.bin bootloader.bin kernel.bin", and change the working directory to you output
-###Using the Image with VirtualBox
+*Using the Image with VirtualBox*
 VBoxManage internalcommands createrawvmdk -filename vm10.vmdk -rawdisk a.bin
-###In VirtualBox
+*In VirtualBox*
 Create a new virtual machine and add an external disk "vm10.vmdk"
-###Ready to Run
+*Ready to Run*
 Have fun!!!
